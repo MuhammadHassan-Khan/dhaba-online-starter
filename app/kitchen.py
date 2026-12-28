@@ -57,20 +57,36 @@ async def cook_dish(order_id: int) -> None:
 
 async def process_order(order_id: int, total: int, stoves: asyncio.Semaphore, minutes: int) -> None:
     """paying -> paid -> cooking -> delivered.  Payment failed: failed, and stop (this order only)."""
-    # TODO Milestone 6:
-    # 1. await take_payment(order_id, total). PaymentFailed? set_status(order_id, "failed") and return.
-    #    Catch it HERE: an error that leaves this function cancels every other order in the TaskGroup.
-    # 2. set_status(order_id, "paid")
-    # 3. async with stoves:  set "cooking", then await cook_dish(order_id)
-    # 4. set_status(order_id, "delivered", minutes=minutes)
-    raise NotImplementedError("Milestone 6")
+    # 1. Pay first. PaymentFailed must NOT leave this function: an error that escapes
+    #    cancels every other order in the TaskGroup.
+    try:
+        await take_payment(order_id, total)
+    except PaymentFailed:
+        set_status(order_id, "failed")
+        return
+
+    # 2. Paid. Now wait for a free stove — only STOVES dishes cook at the same time.
+    set_status(order_id, "paid")
+    async with stoves:
+        set_status(order_id, "cooking")
+        await cook_dish(order_id)
+
+    # 3. Ready and sent, with the delivery time from the weather.
+    set_status(order_id, "delivered", minutes=minutes)
 
 
 async def process_all(claimed: list[tuple[int, int]], client: httpx2.AsyncClient) -> None:
     """Runs as a background task: all claimed orders together, in one TaskGroup."""
-    # TODO Milestone 6:
-    # 1. minutes = await delivery_minutes(client)      (once, for all orders)
-    # 2. stoves = asyncio.Semaphore(<the stoves setting>)
-    # 3. async with asyncio.TaskGroup() as tg: one tg.create_task(process_order(...)) per order
-    # 4. log one INFO line when all are finished
-    raise NotImplementedError("Milestone 6")
+    # 1. The weather once, for all the orders of this batch.
+    minutes = await delivery_minutes(client)
+
+    # 2. One semaphore for the whole kitchen: at most STOVES dishes on the fire.
+    stoves = asyncio.Semaphore(get_settings().stoves)
+
+    # 3. Every order gets its own task. A payment failure in one order never
+    #    reaches this level, so the others keep cooking.
+    async with asyncio.TaskGroup() as tg:
+        for order_id, total in claimed:
+            tg.create_task(process_order(order_id, total, stoves, minutes))
+
+    log.info("The kitchen is empty: %d orders finished", len(claimed))

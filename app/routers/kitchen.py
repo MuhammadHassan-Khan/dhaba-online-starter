@@ -13,8 +13,15 @@ from app.services import WeatherClient
 router = APIRouter(prefix="/kitchen", tags=["kitchen"])
 
 
-# TODO Milestone 6: POST /kitchen/cook   status_code 202 (Accepted), returns CookStarted
-#   Parameters: staff: StaffUser, client: WeatherClient, background_tasks: BackgroundTasks
-#   1. claimed = claim_waiting_orders()
-#   2. Something claimed? background_tasks.add_task(process_all, claimed, client)
-#   3. return CookStarted(waiting=len(claimed))   (the answer goes out BEFORE the cooking)
+@router.post("/cook", status_code=status.HTTP_202_ACCEPTED)
+def start_cooking(
+    staff: StaffUser,  # 401 without a token, 403 for customers
+    client: WeatherClient,  # ONE shared http client for the whole app
+    background_tasks: BackgroundTasks,
+) -> CookStarted:
+    """Take every waiting order and start cooking AFTER this answer is sent (202)."""
+    # The claim is one database command: pressing this twice never pays an order twice.
+    claimed = claim_waiting_orders()
+    if claimed:
+        background_tasks.add_task(process_all, claimed, client)
+    return CookStarted(waiting=len(claimed))  # the client does not wait for the food
