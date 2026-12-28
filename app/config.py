@@ -3,6 +3,8 @@
 Docs: https://fastapi.tiangolo.com/advanced/settings/
 """
 
+import logging
+import os
 from functools import lru_cache
 from typing import Annotated
 
@@ -10,13 +12,16 @@ from fastapi import Depends
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Vercel sets VERCEL=1: the project folder there is read-only, so SQLite lives in /tmp.
+_ON_VERCEL = bool(os.environ.get("VERCEL"))
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # Two examples. pydantic-settings reads APP_NAME and DATABASE_URL from .env
     app_name: str = "Dhaba Express Online"
-    database_url: str = "sqlite:///./db/dhaba.db"
+    database_url: str = "sqlite:////tmp/dhaba.db" if _ON_VERCEL else "sqlite:///./db/dhaba.db"
 
     # Settings. The rules live in Field(): no default means the app cannot start without it.
     secret_key: str = Field(min_length=32)  # required: signs every JWT

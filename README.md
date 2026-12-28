@@ -106,3 +106,23 @@ Tests of later milestones fail until you write those parts. That is normal.
 ## 7. Preparing to explain your code (15 marks)
 
 `docs/explain-it.md` is a cheat sheet of likely questions per file — *why 404 and not 403*, *why the price comes from the database*, *why the semaphore*, and so on. Read it, then explain it in your own words.
+
+## 8. Deploying to Vercel (bonus)
+
+The project is set up for Vercel's Python runtime:
+
+- `main.py` (root) is the entry point Vercel imports — it re-exports the same `app` as `uv run fastapi dev`
+- `vercel.json` sends every path to that entry point
+- `requirements.txt` is what pip installs there (same versions as `uv.lock`)
+- When `VERCEL=1` is set, SQLite moves to `/tmp` and the log file is skipped — the project folder on Vercel is read-only
+
+**Two environment variables must be set in the Vercel dashboard** (Project → Settings → Environment Variables). They are never committed, exactly like `.env` locally:
+
+| Name | Value |
+|---|---|
+| `SECRET_KEY` | a long random string, 32+ characters |
+| `STAFF_PASSWORD` | the staff login password, 8+ characters (the account name stays `owner`) |
+
+Optional, to stay inside Vercel's time limits: `COOK_SECONDS=1`, `EVENTS_MAX_SECONDS=8`.
+
+Then push to `main` (or press *Redeploy*). Note the database lives in `/tmp`: it resets when Vercel restarts the function — a demo server, not a production one.
