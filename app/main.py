@@ -36,26 +36,28 @@ app = FastAPI(
 )
 
 
-# TODO Milestone 1: a middleware that runs around EVERY request.
-#   Docs: https://fastapi.tiangolo.com/tutorial/middleware/
-#   @app.middleware("http")
-#   async def add_process_time(request: Request, call_next):
-#   1. start = time.perf_counter()
-#   2. response = await call_next(request)
-#   3. Put the milliseconds in the header "X-Process-Time", for example "3.2"
-#   4. log.info one line: method, path, status code and milliseconds
-#   5. return response
+@app.middleware("http")
+async def add_process_time(request: Request, call_next):
+    """Runs around EVERY request: how long did it take? (logs one line too)"""
+    start = time.perf_counter()
+    response = await call_next(request)                     # the request goes on
+    ms = (time.perf_counter() - start) * 1000
+    response.headers["X-Process-Time"] = f"{ms:.1f}"
+    log.info("%s %s -> %d (%.1f ms)", request.method, request.url.path,
+             response.status_code, ms)
+    return response
 
 
-# TODO Milestone 1: an exception handler called dhaba_error_handler.
-#   Docs: https://fastapi.tiangolo.com/tutorial/handling-errors/
-#   Any DhabaError becomes JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
-#   Use @app.exception_handler(DhabaError) above:
-#   async def dhaba_error_handler(request: Request, exc: DhabaError) -> JSONResponse:
+@app.exception_handler(DhabaError)
+async def dhaba_error_handler(request: Request, exc: DhabaError) -> JSONResponse:
+    """One desk for all our own errors: any DhabaError becomes a clean JSON answer."""
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
 
-# TODO Milestone 1: GET /health returns {"status": "ok", "app": <the app_name setting>}
-#   Take settings: SettingsDep as a parameter. Give the route tags=["health"].
+@app.get("/health", tags=["health"])
+def health(settings: SettingsDep) -> dict[str, str]:
+    """Is the app alive? Yes or no, and which app it is."""
+    return {"status": "ok", "app": settings.app_name}
 
 
 # READY: the routers. Each file in app/routers adds its own paths.
