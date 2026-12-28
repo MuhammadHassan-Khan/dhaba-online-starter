@@ -100,5 +100,9 @@ Tests of later milestones fail until you write those parts. That is normal.
 ## 6. Hand in
 
 - Your GitHub link with a README that says how to run it
-- A short video or screenshots: a customer orders, staff cook, the order is delivered
+- A short video or screenshots: a customer orders, staff cook, the order is delivered (see `docs/screenshots/`)
 - Your answer sheet, when your lead gives it to you
+
+## 7. Preparing to explain your code (15 marks)
+
+`docs/explain-it.md` is a cheat sheet of likely questions per file — *why 404 and not 403*, *why the price comes from the database*, *why the semaphore*, and so on. Read it, then explain it in your own words.
