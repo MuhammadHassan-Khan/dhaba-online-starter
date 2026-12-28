@@ -116,7 +116,7 @@ Pick one idea with its own test: staff `POST`/`PATCH /menu`, dish photos with `U
 | 0 | `docs: add specs, plan and task breakdown` | ✅ `a915640` |
 | 1 | `M1: settings, database, middleware, error handler and health` | ✅ `2822a81` (7/7 tests) |
 | 2 | `M2-M3: Pydantic schemas and menu endpoints` | ✅ `31/31 tests` |
-| 3 | `M4: Argon2 passwords, JWT auth and staff role` | pending |
+| 3 | `M4: Argon2 passwords, JWT auth and staff role` | ✅ `41/41 tests` |
 | 4 | `M5-M6: orders, weather, payment retries and background kitchen` | pending |
 | 5 | `M7: SSE live status, sales report and full verification` | pending |
 
