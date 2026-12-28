@@ -113,11 +113,19 @@ def current_status(order_id: int) -> StatusEvent:
         return StatusEvent(order_id=order.id, status=order.status, delivery_minutes=order.delivery_minutes)
 
 
-# TODO Milestone 7: GET /orders/{order_id}/events   live status with Server-Sent Events
-#   @router.get("/{order_id}/events", response_class=EventSourceResponse)
-#   async def order_events(order: OwnedOrder) -> AsyncIterable[ServerSentEvent]:
-#   Loop until time.monotonic() passes events_max_seconds:
-#     1. event = current_status(order.id)
-#     2. Different from the last one? yield ServerSentEvent(data=event, event="status")
-#     3. event.status in FINAL_STATUSES? return   (the stream ends)
-#     4. await asyncio.sleep(<the poll_seconds setting>)
+@router.get("/{order_id}/events", response_class=EventSourceResponse)
+async def order_events(order: OwnedOrder) -> AsyncIterable[ServerSentEvent]:
+    """Live status: the stream stays open and sends a message whenever it changes."""
+    settings = get_settings()
+    deadline = time.monotonic() + settings.events_max_seconds
+    last: StatusEvent | None = None
+
+    while time.monotonic() < deadline:
+        event = current_status(order.id)  # a NEW session: always the latest status
+        if event != last:
+            # data is a Pydantic model: FastAPI sends it as JSON ({"order_id": ...})
+            yield ServerSentEvent(data=event, event="status")
+            last = event
+        if event.status in FINAL_STATUSES:  # delivered, failed or cancelled: nothing more
+            return
+        await asyncio.sleep(settings.poll_seconds)
