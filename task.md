@@ -123,5 +123,6 @@ Pick one idea with its own test: staff `POST`/`PATCH /menu`, dish photos with `U
 | 5 | `M7: SSE live status, sales report and full verification` | ✅ `67/67 tests` |
 | 6 | `feat: bonus - staff menu management (POST/PATCH /menu) with 8 tests` | ✅ `5f3c142` (75/75 tests) |
 | 7 | `feat: Vercel deployment - entry point, requirements.txt and read-only disk safety` | ✅ `95b1aed` |
+| 8 | `feat: redesign the web UI (Highway Signboard) and re-capture demo screenshots` | ✅ (75/75 tests) |
 
 > Remote `origin` = https://github.com/MuhammadHassan-Khan/dhaba-online-starter — every checkpoint above is pushed to `main`. Deployment needs `SECRET_KEY` and `STAFF_PASSWORD` in the Vercel dashboard (see README §8).

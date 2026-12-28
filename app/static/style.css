@@ -1,46 +1,250 @@
+/* Dhaba Express Online — "Highway Signboard"
+   Vernacular: hand-painted signboards and enamel menu boards — bottle green,
+   marigold and chilli red on cream. Anton = the signwriter's display face,
+   Archivo = everything you read and tap. */
+
 :root {
-  --ink: #12292C; --soft: #3F5557; --paper: #FBF6EA; --sand: #F0E6CF;
-  --teal: #0F3436; --chilli: #B93A15; --saffron: #F2B33D; --ok: #1F6B45;
+  --night: #0D2B22;    /* signboard bottle green */
+  --cream: #FFF7E8;    /* enamel paper */
+  --marigold: #F2A81B; /* signboard gold */
+  --chilli: #C23B1E;   /* heat: primary actions, spicy, errors */
+  --ink: #20211C;      /* text */
+  --leaf: #1E6B4A;     /* delivered / ok */
+  --gold-ink: #8A5B00; /* readable gold on pale-gold backgrounds */
+  --plate: #FFFFFF;    /* ticket face */
+  --line: #E6DAC0;     /* hairline on cream */
+  --steel: #6B6558;    /* quiet text */
 }
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.45; }
+
+body {
+  margin: 0;
+  font-family: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  line-height: 1.5;
+}
 .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
-header { background: var(--teal); color: var(--paper); padding: 14px 0; }
+
+/* ---------- The signboard (the one bold element) ---------- */
+
+.signboard { background: var(--night); color: var(--cream); padding: 18px 0 14px; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-h1 { margin: 0; font-size: 1.5rem; }
-h1 span { color: var(--saffron); }
-h2 { margin: 0 0 12px; font-size: 1.2rem; }
-main { padding-top: 20px; }
-.card { background: #fff; border: 1px solid var(--sand); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
-label { display: block; margin-bottom: 10px; font-weight: 600; }
-input { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; border: 1px solid #C9BFA8; border-radius: 8px; }
-button { font: inherit; font-weight: 600; padding: 10px 18px; min-height: 44px; border: none; border-radius: 8px; background: var(--chilli); color: #fff; cursor: pointer; }
-button.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
-button.small { padding: 6px 12px; min-height: 36px; }
-button:disabled { opacity: .5; cursor: default; }
+h1 {
+  margin: 0;
+  font-family: Anton, Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  letter-spacing: .02em;
+}
+h1 span { color: var(--marigold); }
+
+/* Marigold scallops hanging off the signboard. */
+.valance {
+  height: 12px;
+  background-color: var(--cream);
+  background-image: radial-gradient(circle at 12px 0, var(--marigold) 11px, transparent 11.5px);
+  background-repeat: repeat-x;
+  background-size: 24px 12px;
+}
+
+/* ---------- Sections as paper tickets ---------- */
+
+main { padding-top: 22px; }
+
+.card {
+  background: var(--plate);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: clamp(16px, 3vw, 24px);
+  margin-bottom: 18px;
+}
+h2 {
+  margin: 0 0 14px;
+  font-family: Anton, Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: 1.3rem;
+  letter-spacing: .02em;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+}
+
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .between { justify-content: space-between; }
-.hint { color: var(--soft); font-size: .9rem; margin: 8px 0 0; }
-#who { display: flex; gap: 10px; align-items: center; }
-#who button { background: var(--saffron); color: var(--ink); }
-#message { min-height: 1.4em; margin: 0 0 12px; font-weight: 600; }
+.hint { color: var(--steel); font-size: .9rem; margin: 8px 0 0; }
+
+/* ---------- Forms ---------- */
+
+label { display: block; margin-bottom: 12px; font-weight: 600; }
+input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 11px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1.5px solid #D9CDB2;
+  border-radius: 4px;
+}
+input:focus { border-color: var(--night); }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  min-height: 44px;
+  border: none;
+  border-radius: 4px;
+  background: var(--chilli);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover { background: #A62F16; }
+button.ghost { background: transparent; color: var(--night); border: 1.5px solid var(--night); }
+button.ghost:hover { background: var(--night); color: var(--cream); }
+button.small { padding: 6px 14px; min-height: 36px; font-size: .9rem; }
+button:disabled { opacity: .5; cursor: default; }
+
+:focus-visible { outline: 3px solid var(--night); outline-offset: 2px; }
+.signboard :focus-visible { outline-color: var(--marigold); }
+
+/* ---------- Who is logged in ---------- */
+
+#who { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+#who button { background: var(--marigold); color: var(--ink); min-height: 38px; padding: 6px 16px; }
+#who button:hover { background: #D9920F; }
+
+#message { min-height: 1.5em; margin: 0 0 14px; font-weight: 600; }
 #message.error { color: var(--chilli); }
-#message.ok { color: var(--ok); }
-.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.dish { border: 1px solid var(--sand); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
-.dish .name { font-weight: 700; }
-.tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--sand); }
-.tag.spicy { background: #F9DCCF; color: var(--chilli); }
-.cart, .orders { list-style: none; margin: 0 0 10px; padding: 0; }
-.cart li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--sand); }
-.total { font-size: 1.1rem; }
-.orders li { border: 1px solid var(--sand); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-.status { font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--sand); }
-.status.delivered { background: #D5EEDF; color: var(--ok); }
-.status.failed, .status.cancelled { background: #F9DCCF; color: var(--chilli); }
-.status.paying, .status.paid, .status.cooking { background: #FCE9C1; }
-.report { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-.report div { background: var(--paper); border-radius: 10px; padding: 12px; }
-.report b { display: block; font-size: 1.4rem; }
-footer { color: var(--soft); font-size: .9rem; padding: 10px 16px 30px; }
-a { color: #1D5F8A; }
+#message.ok { color: var(--leaf); }
+
+#login-box { max-width: 430px; margin: 0 auto; }
+
+/* ---------- Menu: enamel board rows, not cards ---------- */
+
+.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 32px; }
+.dish {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.dish .name {
+  grid-column: 1 / -1;
+  font-family: Anton, Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: 1.12rem;
+  letter-spacing: .02em;
+}
+.dish .name + span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dish button { justify-self: end; }
+
+.tag {
+  font-size: .75rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+}
+.tag.spicy { background: #F7DCD3; color: var(--chilli); border-color: #F7DCD3; }
+
+/* ---------- Cart ---------- */
+
+.cart, .orders { list-style: none; margin: 0 0 12px; padding: 0; }
+.cart li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+  font-weight: 600;
+}
+.total { font-size: 1.05rem; margin: 14px 0; }
+.total b {
+  font-family: Anton, Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Orders: tickets with a status rail ---------- */
+
+.orders li {
+  background: var(--plate);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--line);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.orders li:has(.status.placed) { border-left-color: var(--ink); }
+.orders li:has(.status.paying),
+.orders li:has(.status.paid),
+.orders li:has(.status.cooking) { border-left-color: var(--marigold); }
+.orders li:has(.status.delivered) { border-left-color: var(--leaf); }
+.orders li:has(.status.failed),
+.orders li:has(.status.cancelled) { border-left-color: var(--chilli); }
+
+.status {
+  font-weight: 700;
+  font-size: .82rem;
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+.status.delivered { background: #DCEFE3; color: var(--leaf); border-color: var(--leaf); }
+.status.failed, .status.cancelled { background: #F7DCD3; color: var(--chilli); border-color: var(--chilli); }
+.status.paying, .status.paid, .status.cooking { background: #FCEBC6; color: var(--gold-ink); border-color: var(--marigold); }
+
+/* ---------- Staff: kitchen and report ---------- */
+
+#cook-result { font-weight: 600; color: var(--leaf); }
+
+.report { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.report div {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 14px;
+  font-weight: 600;
+}
+.report b {
+  display: block;
+  font-family: Anton, Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: 1.6rem;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+  color: var(--steel);
+  font-size: .9rem;
+  padding: 14px 16px 34px;
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+}
+a { color: var(--chilli); font-weight: 600; }
+
+/* ---------- Quality floor ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
