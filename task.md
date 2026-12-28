@@ -93,6 +93,8 @@
 ## Optional Bonus (+10%)
 Pick one idea with its own test: staff `POST`/`PATCH /menu`, dish photos with `UploadFile`, lock account for 1 minute after 5 wrong passwords, WebSocket customer–kitchen chat, menu as an MCP tool (`app.mcp()`), Docker / Vercel + Neon Postgres, refresh tokens.
 
+**Chosen & done:** staff `POST`/`PATCH /menu` (+8 tests in `tests/test_8_bonus_menu.py`, commit `5f3c142`) **and** Vercel deployment (commit `95b1aed`).
+
 ---
 
 ## Weight ↔ Course Marking Rubric
@@ -119,5 +121,7 @@ Pick one idea with its own test: staff `POST`/`PATCH /menu`, dish photos with `U
 | 3 | `M4: Argon2 passwords, JWT auth and staff role` | ✅ `41/41 tests` |
 | 4 | `M5-M6: orders, weather, payment retries and background kitchen` | ✅ `62/67 tests` (M7 pending) |
 | 5 | `M7: SSE live status, sales report and full verification` | ✅ `67/67 tests` |
+| 6 | `feat: bonus - staff menu management (POST/PATCH /menu) with 8 tests` | ✅ `5f3c142` (75/75 tests) |
+| 7 | `feat: Vercel deployment - entry point, requirements.txt and read-only disk safety` | ✅ `95b1aed` |
 
-> GitHub remote to be connected once the repository link is provided; every task above will be committed and pushed at its checkpoint.
+> Remote `origin` = https://github.com/MuhammadHassan-Khan/dhaba-online-starter — every checkpoint above is pushed to `main`. Deployment needs `SECRET_KEY` and `STAFF_PASSWORD` in the Vercel dashboard (see README §8).
