@@ -25,6 +25,14 @@ Run the app (after Milestone 1 it starts):
 uv run fastapi dev
 ```
 
+> **Windows note (this machine):** an Application Control policy blocks the `pytest`, `fastapi` and `uvicorn` exe shims from the uv cache. Use these equivalents instead:
+>
+> ```bash
+> uv run python -m pytest          # instead of: uv run pytest
+> uv run python -m fastapi dev     # instead of: uv run fastapi dev
+> uv run python -m uvicorn app.main:app --port 8000   # plain server
+> ```
+
 - API docs: http://127.0.0.1:8000/docs
 - Web page: http://127.0.0.1:8000
 
