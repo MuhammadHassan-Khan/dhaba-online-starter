@@ -74,6 +74,40 @@ class MenuFilter(BaseModel):
     search: Annotated[str | None, Field(max_length=30)] = None
 
 
+# ---------- BONUS: staff change the menu ----------
+
+class DishCreate(BaseModel):
+    """A new dish, written by staff. The name is cleaned first, then checked."""
+
+    name: Annotated[str, Field(min_length=1, max_length=50)]
+    price: Annotated[int, Field(ge=1, le=100_000)]
+    spicy: bool = False
+    available: bool = True
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def strip_name(cls, value):
+        """Remove the spaces people type at both ends, before the length is checked."""
+        return value.strip() if isinstance(value, str) else value
+
+
+class DishUpdate(BaseModel):
+    """Only the fields that were sent change. Everything else keeps its value."""
+
+    name: Annotated[str | None, Field(min_length=1, max_length=50)] = None
+    price: Annotated[int | None, Field(ge=1, le=100_000)] = None
+    spicy: bool | None = None
+    available: bool | None = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def strip_name(cls, value):
+        """Remove the spaces people type at both ends, before the length is checked."""
+        if value is None:
+            return None
+        return value.strip() if isinstance(value, str) else value
+
+
 # ---------- Orders ----------
 
 class OrderItemIn(BaseModel):

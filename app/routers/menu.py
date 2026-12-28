@@ -1,4 +1,5 @@
-"""GET /menu and GET /menu/{dish_id}. (Milestone 3)
+"""GET /menu and GET /menu/{dish_id}, plus the BONUS staff endpoints
+POST /menu and PATCH /menu/{dish_id}. (Milestone 3 + Bonus)
 
 Docs: https://fastapi.tiangolo.com/tutorial/query-param-models/
       https://fastapi.tiangolo.com/tutorial/path-params-numeric-validations/
@@ -7,12 +8,13 @@ Docs: https://fastapi.tiangolo.com/tutorial/query-param-models/
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Path, Query, status
 from sqlmodel import col, select
 
 from app.database import SessionDep
 from app.models import Dish
-from app.schemas import DishPublic, MenuFilter
+from app.schemas import DishCreate, DishPublic, DishUpdate, MenuFilter
+from app.security import StaffUser
 
 router = APIRouter(prefix="/menu", tags=["menu"])
 
@@ -41,4 +43,51 @@ def read_dish(dish_id: Annotated[int, Path(ge=1)], session: SessionDep) -> DishP
     dish = session.get(Dish, dish_id)
     if dish is None or not dish.available:
         raise HTTPException(status_code=404, detail="Dish not found")
+    return dish
+
+
+# ---------- BONUS: staff change the menu (staff only, 401/403 otherwise) ----------
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_dish(dish_in: DishCreate, staff: StaffUser, session: SessionDep) -> DishPublic:
+    """Staff add a dish. The price comes from staff here (they own the menu)."""
+    # A second dish with the same name would confuse the menu: refuse it.
+    same_name = session.exec(select(Dish).where(col(Dish.name) == dish_in.name)).first()
+    if same_name is not None:
+        raise HTTPException(status_code=409, detail="A dish with that name already exists")
+
+    dish = Dish(name=dish_in.name, price=dish_in.price, spicy=dish_in.spicy, available=dish_in.available)
+    session.add(dish)
+    session.commit()
+    session.refresh(dish)
+    return dish
+
+
+@router.patch("/{dish_id}")
+def update_dish(
+    dish_id: Annotated[int, Path(ge=1)],
+    dish_in: DishUpdate,
+    staff: StaffUser,
+    session: SessionDep,
+) -> DishPublic:
+    """Staff change a dish. Only the fields that were sent are written."""
+    dish = session.get(Dish, dish_id)
+    if dish is None:
+        raise HTTPException(status_code=404, detail="Dish not found")
+
+    # exclude_unset: a PATCH with only {"available": false} must not wipe the price.
+    changes = dish_in.model_dump(exclude_unset=True)
+
+    if "name" in changes:
+        same_name = session.exec(
+            select(Dish).where(col(Dish.name) == changes["name"], Dish.id != dish_id)
+        ).first()
+        if same_name is not None:
+            raise HTTPException(status_code=409, detail="A dish with that name already exists")
+
+    for field, value in changes.items():
+        setattr(dish, field, value)
+    session.add(dish)
+    session.commit()
+    session.refresh(dish)
     return dish
