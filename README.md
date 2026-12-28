@@ -77,6 +77,19 @@ Tests of later milestones fail until you write those parts. That is normal.
 3. Watch the customer's order change: paying, paid, cooking, delivered
 4. The payment company fails sometimes, on purpose. Some orders end as **failed**
 
+### Screenshots of one full run (`docs/screenshots/`)
+
+| Step | Screenshot |
+|---|---|
+| Log in or register | `01-login.png` |
+| The menu and the cart (2 x Chai + Karahi = Rs 1360) | `02-menu-and-cart.png` |
+| Customer places the order → `placed` | `03-order-placed.png` |
+| Two orders waiting | `04-two-orders-placed.png` |
+| Staff view: kitchen + sales report (revenue Rs 0) | `05-staff-kitchen-report-empty.png` |
+| **Start cooking** → `202 Accepted`, "3 orders went to the kitchen" | `06-start-cooking-202.png` |
+| Sales report after cooking: Rs 1870, best seller Chai, 3 delivered | `07-sales-report-delivered.png` |
+| Customer sees both orders **delivered** via the live stream | `08-customer-orders-delivered-live.png` |
+
 ## 5. Rules
 
 - `.env`, `db/` and `logs/` never go on GitHub (`.gitignore` is ready)
